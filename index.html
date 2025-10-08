@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title> Pookie's Restaurant </title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <nav class="navbar">
+      <div class="logo">Pookie's Kitchen</div>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#">Home</a></li>
+        <li><a href="#menu">Menu</a></li>
+        <li><a href="#cart">Cart</a></li>
+        <li><button id="darkToggle">🌙 Dark Mode</button></li>
+      </ul>
+      <div class="hamburger" id="hamburger">
+        <span></span><span></span><span></span>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Hero Slider -->
+  <section class="hero">
+    <div class="slides fade">
+      <img src="img/hero3.jpg" alt="Hero 1"/>
+    </div>
+    <div class="slides fade">
+      <img src="img/p.jpg" alt="Hero 2"/>
+    </div>
+    <div class="slides fade">
+      <img src="img/hero1.jpg" alt="Hero 3"/>
+    </div>
+    <div class="slides fade">
+      <img src="img/hero2.jpg" alt="Hero 4"/>
+    </div>
+
+    <a class="prev">&#10094;</a>
+    <a class="next">&#10095;</a>
+
+    <div class="dots" id="dots"></div>
+  </section>
+
+  <!-- Search + Filters -->
+  <section class="search-filter">
+    <input type="text" id="searchInput" placeholder="Search dishes..."/>
+    <select id="categoryFilter">
+      <option value="all">All Dishes</option>
+      <option value="main">Main Meals</option>
+      <option value="side">Side Dishes</option>
+      <option value="soup">Soups</option>
+      <option value="drinks">Drinks</option>
+    </select>
+  </section>
+
+  <!-- Menu Section -->
+  <section id="menu">
+    <h2>Our Menu</h2>
+    <div class="menu-grid" id="menuGrid"></div>
+  </section>
+
+  <!-- Cart Floating Button -->
+  <button id="cartBtn" class="cart-btn">🛒 <span id="cartCount">0</span></button>
+
+  <!-- Cart Panel -->
+  <div class="cart-panel" id="cartPanel">
+    <h3>Your Cart</h3>
+    <ul id="cartItems"></ul>
+    <p><strong>Total:</strong> ₦<span id="cartTotal">0</span></p>
+    <button id="checkoutBtn">Checkout</button>
+    <button id="closeCart">Close</button>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div class="modal" id="checkoutModal">
+    <div class="modal-content">
+      <span class="close" id="closeModal">&times;</span>
+      <h2>Checkout</h2>
+      <p>Thank you for your order!</p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

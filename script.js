@@ -1,0 +1,225 @@
+
+/* ======== Mobile Navbar Toggle ======== */
+const hamburger = document.getElementById("hamburger");
+const navLinks = document.getElementById("navLinks");
+
+hamburger.addEventListener("click", () => {
+  navLinks.classList.toggle("show");
+  hamburger.classList.toggle("open");
+});
+
+/* ======== Hero Slider ======== */
+let slideIndex = 0;
+const slides = document.getElementsByClassName("slides");
+const dotsContainer = document.getElementById("dots");
+
+function showSlides() {
+  for (let i = 0; i < slides.length; i++) {
+    slides[i].style.display = "none";
+  }
+  slideIndex++;
+  if (slideIndex > slides.length) { slideIndex = 1; }
+  for (let j = 0; j < dotsContainer.children.length; j++) {
+    dotsContainer.children[j].classList.remove("active-dot");
+  }
+  slides[slideIndex - 1].style.display = "block";
+  dotsContainer.children[slideIndex - 1].classList.add("active-dot");
+  setTimeout(showSlides, 4000);
+}
+
+// Create dots
+for (let i = 0; i < slides.length; i++) {
+  const dot = document.createElement("span");
+  dot.classList.add("dot");
+  dot.addEventListener("click", () => {
+    slideIndex = i;
+    for (let s = 0; s < slides.length; s++) {
+      slides[s].style.display = "none";
+    }
+    for (let d = 0; d < dotsContainer.children.length; d++) {
+      dotsContainer.children[d].classList.remove("active-dot");
+    }
+    slides[i].style.display = "block";
+    dotsContainer.children[i].classList.add("active-dot");
+  });
+  dotsContainer.appendChild(dot);
+}
+
+showSlides();
+
+/* ======== Dark Mode Toggle ======== */
+const darkToggle = document.getElementById("darkToggle");
+darkToggle.addEventListener("click", () => {
+  document.body.classList.toggle("dark");
+  localStorage.setItem("theme", document.body.classList.contains("dark") ? "dark" : "light");
+});
+
+// Persist theme
+window.onload = () => {
+  if (localStorage.getItem("theme") === "dark") {
+    document.body.classList.add("dark");
+  }
+};
+
+
+/* ======== Menu Items (Expanded) ======== */
+const sampleMenu = [
+  // ==== Main Meals (8) ====
+  { id: 1, name: "Jollof Rice", category: "main", price: 1800, img: "img/dish2.JPG" },
+  { id: 2, name: "Fried Rice", category: "main", price: 2000, img: "img/rice.jfif" },
+  { id: 3, name: "White Rice & Stew", category: "main", price: 2500, img: "img/white rice.jfif" },
+  { id: 4, name: "Pounded Yam & Egusi", category: "main", price: 3500, img: "img/pounded yam.jfif" },
+  { id: 5, name: "Amala & Ewedu", category: "main", price: 3000, img: "img/amala.jpg" },
+  { id: 6, name: "Spaghetti Bolognese", category: "main", price: 1700, img: "img/spag.webp" },
+  { id: 7, name: "Beans & Plantain", category: "main", price: 2000, img: "img/beans.JFIF" },
+  { id: 8, name: "Shawarma Wrap", category: "main", price: 3500, img: "img/shawarma.JPEG" },
+
+  // ==== Side Dishes (8) ====
+  { id: 9, name: "Chicken Wings", category: "side", price: 3000, img: "img/wings.JFIF" },
+  { id: 10, name: "Grilled Fish", category: "side", price: 2500, img: "img/fish.JFIF" },
+  { id: 11, name: "Fruit Salad", category: "side", price: 1500, img: "img/fruit.JFIF" },
+  { id: 12, name: "Moi Moi", category: "side", price: 700, img: "img/moi moi.webp" },
+  { id: 13, name: "Spring Rolls", category: "side", price: 500, img: "img/spring.JFIF" },
+  { id: 14, name: "Fried Plantain", category: "side", price: 600, img: "img/plantain.JFIF" },
+  { id: 15, name: "French Fries", category: "side", price: 1000, img: "img/dish3.JPG" },
+  { id: 16, name: "Samosa", category: "side", price: 500, img: "img/samosa.JFIF" },
+
+  // ==== Soups (8) ====
+  { id: 17, name: "Egusi Soup", category: "soup", price: 500, img: "img/egusi.JFIF" },
+  { id: 18, name: "Okra Soup", category: "soup", price: 600, img: "img/okro.JPG" },
+  { id: 19, name: "Ogbono Soup", category: "soup", price: 500, img: "img/ogbono.JFIF" },
+  { id: 20, name: "Afang Soup", category: "soup", price: 700, img: "img/afang.JFIF" },
+  { id: 21, name: "Oha Soup", category: "soup", price:  500, img: "img/oha.JFIF" },
+  { id: 22, name: "Nsala Soup", category: "soup", price: 500, img: "img/nsala.JFIF" },
+  { id: 23, name: "Bitterleaf Soup", category: "soup", price: 400, img: "img/bitter leaf.JFIF" },
+  { id: 24, name: "Pepper Soup", category: "soup", price: 700, img: "img/hero4.JPG" },
+
+  // ==== Drinks (8) ====
+  { id: 25, name: "Coke", category: "drinks", price: 500, img: "img/coke.JFIF" },
+  { id: 26, name: "Chapman", category: "drinks", price: 600, img: "img/dish4.JPG" },
+  { id: 27, name: "Sprite", category: "drinks", price: 500, img: "img/sprite.JPG" },
+  { id: 28, name: "Malt", category: "drinks", price: 700, img: "img/malt.webp" },
+  { id: 29, name: "Zobo", category: "drinks", price:  500, img: "img/zobo.JFIF" },
+  { id: 30, name: "Kunu Aya", category: "drinks", price: 500, img: "img/kunu aya.PNG" },
+  { id: 31, name: "Fanta", category: "drinks", price: 400, img: "img/fanta.JFIF" },
+  { id: 32, name: "Pepsi", category: "drinks", price: 700, img: "img/pepsi.webp" },
+];
+
+function renderMenu(items) {
+  menuGrid.innerHTML = "";
+  items.forEach(item => {
+    const div = document.createElement("div");
+    div.classList.add("menu-item");
+    div.innerHTML = `
+      <img src="${item.img}" alt="${item.name}">
+      <h4>${item.name}</h4>
+      <p>₦${item.price.toFixed(2)}</p>
+      <button onclick="addToCart(${item.id})">Add to Cart</button>
+    `;
+    menuGrid.appendChild(div);
+  });
+}
+
+renderMenu(sampleMenu);
+
+/* ======== Search + Filter ======== */
+const searchInput = document.getElementById("searchInput");
+const categoryFilter = document.getElementById("categoryFilter");
+
+searchInput.addEventListener("input", filterMenu);
+categoryFilter.addEventListener("change", filterMenu);
+
+function filterMenu() {
+  const searchVal = searchInput.value.toLowerCase();
+  const category = categoryFilter.value;
+  const filtered = sampleMenu.filter(item => {
+    const matchCategory = category === "all" || item.category === category;
+    const matchSearch = item.name.toLowerCase().includes(searchVal);
+    return matchCategory && matchSearch;
+  });
+  renderMenu(filtered);
+}
+
+/* ======== Cart Logic ======== */
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+const cartBtn = document.getElementById("cartBtn");
+const cartPanel = document.getElementById("cartPanel");
+const closeCart = document.getElementById("closeCart");
+const cartItems = document.getElementById("cartItems");
+const cartCount = document.getElementById("cartCount");
+const cartTotal = document.getElementById("cartTotal");
+const checkoutBtn = document.getElementById("checkoutBtn");
+const checkoutModal = document.getElementById("checkoutModal");
+const closeModal = document.getElementById("closeModal");
+
+function updateCart() {
+  cartItems.innerHTML = "";
+  let total = 0;
+  cart.forEach((item, index) => {
+    total += item.price * item.qty;
+    const li = document.createElement("li");
+    li.innerHTML = `
+      ${item.name} x ${item.qty} - $${(item.price * item.qty).toFixed(2)}
+      <button onclick="changeQty(${index}, -1)">-</button>
+      <button onclick="changeQty(${index}, 1)">+</button>
+    `;
+    cartItems.appendChild(li);
+  });
+  cartTotal.textContent = total.toFixed(2);
+  cartCount.textContent = cart.reduce((a, b) => a + b.qty, 0);
+  localStorage.setItem("cart", JSON.stringify(cart));
+}
+
+function addToCart(id) {
+  const item = sampleMenu.find(i => i.id === id);
+  const found = cart.find(i => i.id === id);
+  if (found) {
+    found.qty++;
+  } else {
+    cart.push({ ...item, qty: 1 });
+  }
+  updateCart();
+}
+
+function changeQty(index, delta) {
+  cart[index].qty += delta;
+  if (cart[index].qty <= 0) cart.splice(index, 1);
+  updateCart();
+}
+
+cartBtn.addEventListener("click", () => cartPanel.classList.add("open"));
+closeCart.addEventListener("click", () => cartPanel.classList.remove("open"));
+
+checkoutBtn.addEventListener("click", () => {
+  if (cart.length === 0) {
+    alert("Your cart is empty!");
+    return;
+  }
+
+cartBtn.addEventListener("click", () => cartPanel.classList.add("open"));
+closeCart.addEventListener("click", () => cartPanel.classList.remove("open"));
+
+  // Format the order message
+  let orderMessage = "Hello! I would like to place an order:\n\n";
+  cart.forEach(item => {
+    orderMessage += `${item.name} x ${item.quantity} - ₦${item.price * item.quantity}\n`;
+  });
+  orderMessage += `\nTotal: ₦${cart.reduce((sum, item) => sum + item.price * item.quantity, 0)}`;
+
+  
+  const phoneNumber = "2347082854789"; 
+
+  // Create WhatsApp URL
+  const whatsappURL = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(orderMessage)}`;
+
+  window.open(whatsappURL, "_blank");
+  cart = [];
+  updateCart();
+});
+
+closeModal.addEventListener("click", () => {
+  checkoutModal.style.display = "none";
+});
+
+updateCart();
