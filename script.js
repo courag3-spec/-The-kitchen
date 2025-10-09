@@ -95,7 +95,7 @@ const sampleMenu = [
   { id: 24, name: "Pepper Soup", category: "soup", price: 700, img: "img/hero4.jpg" },
 
   // ==== Drinks (8) ====
-  { id: 25, name: "Coke", category: "drinks", price: 500, img: "img/coke.jfid" },
+  { id: 25, name: "Coke", category: "drinks", price: 500, img: "img/coke.jfif" },
   { id: 26, name: "Chapman", category: "drinks", price: 600, img: "img/dish4.jpg" },
   { id: 27, name: "Sprite", category: "drinks", price: 500, img: "img/sprite.jpg" },
   { id: 28, name: "Malt", category: "drinks", price: 700, img: "img/malt.webp" },
