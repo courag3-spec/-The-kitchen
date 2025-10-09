@@ -141,6 +141,7 @@ function filterMenu() {
 }
 
 /* ======== Cart Logic ======== */
+/* ======== Cart Logic (Improved UI + WhatsApp Checkout) ======== */
 let cart = JSON.parse(localStorage.getItem("cart")) || [];
 
 const cartBtn = document.getElementById("cartBtn");
@@ -150,23 +151,38 @@ const cartItems = document.getElementById("cartItems");
 const cartCount = document.getElementById("cartCount");
 const cartTotal = document.getElementById("cartTotal");
 const checkoutBtn = document.getElementById("checkoutBtn");
-const checkoutModal = document.getElementById("checkoutModal");
-const closeModal = document.getElementById("closeModal");
 
 function updateCart() {
   cartItems.innerHTML = "";
   let total = 0;
+
+  if (cart.length === 0) {
+    cartItems.innerHTML = `<li class="empty">🛒 Your cart is empty</li>`;
+  }
+
   cart.forEach((item, index) => {
-    total += item.price * item.qty;
+    const itemTotal = item.price * item.qty;
+    total += itemTotal;
+
     const li = document.createElement("li");
+    li.classList.add("cart-item");
     li.innerHTML = `
-      ${item.name} x ${item.qty} - $${(item.price * item.qty).toFixed(2)}
-      <button onclick="changeQty(${index}, -1)">-</button>
-      <button onclick="changeQty(${index}, 1)">+</button>
+      <img src="${item.img}" alt="${item.name}" class="cart-img">
+      <div class="cart-info">
+        <h4>${item.name}</h4>
+        <p>₦${item.price.toLocaleString()}</p>
+        <div class="qty-controls">
+          <button onclick="changeQty(${index}, -1)">-</button>
+          <span>${item.qty}</span>
+          <button onclick="changeQty(${index}, 1)">+</button>
+        </div>
+      </div>
+      <p class="cart-subtotal">₦${itemTotal.toLocaleString()}</p>
     `;
     cartItems.appendChild(li);
   });
-  cartTotal.textContent = total.toFixed(2);
+
+  cartTotal.textContent = total.toLocaleString();
   cartCount.textContent = cart.reduce((a, b) => a + b.qty, 0);
   localStorage.setItem("cart", JSON.stringify(cart));
 }
@@ -191,35 +207,29 @@ function changeQty(index, delta) {
 cartBtn.addEventListener("click", () => cartPanel.classList.add("open"));
 closeCart.addEventListener("click", () => cartPanel.classList.remove("open"));
 
+/* ======== WhatsApp Checkout ======== */
 checkoutBtn.addEventListener("click", () => {
   if (cart.length === 0) {
     alert("Your cart is empty!");
     return;
   }
 
-cartBtn.addEventListener("click", () => cartPanel.classList.add("open"));
-closeCart.addEventListener("click", () => cartPanel.classList.remove("open"));
-
-  // Format the order message
-  let orderMessage = "Hello! I would like to place an order:\n\n";
+  let orderMessage = "🍽 *New Order from Pookie's Kitchen*\n\n";
   cart.forEach(item => {
-    orderMessage += `${item.name} x ${item.quantity} - ₦${item.price * item.quantity}\n`;
+    orderMessage += `• ${item.name} x ${item.qty} = ₦${(item.price * item.qty).toLocaleString()}\n`;
   });
-  orderMessage += `\nTotal: ₦${cart.reduce((sum, item) => sum + item.price * item.quantity, 0)}`;
 
-  
-  const phoneNumber = "2347082854789"; 
+  const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+  orderMessage += `\n🧾 *Total:* ₦${total.toLocaleString()}\n\nPlease type your name and delivery address below 👇🏽`;
 
-  // Create WhatsApp URL
+  const phoneNumber = "2347082854789";
   const whatsappURL = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(orderMessage)}`;
-
   window.open(whatsappURL, "_blank");
+
+  alert("✅ Order summary sent to WhatsApp!");
   cart = [];
   updateCart();
 });
 
-closeModal.addEventListener("click", () => {
-  checkoutModal.style.display = "none";
-});
-
 updateCart();
+
