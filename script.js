@@ -140,8 +140,7 @@ function filterMenu() {
   renderMenu(filtered);
 }
 
-/* ======== Cart Logic ======== */
-/* ======== Cart Logic (Improved UI + WhatsApp Checkout) ======== */
+/* ======== Cart Logic ======== */
 let cart = JSON.parse(localStorage.getItem("cart")) || [];
 
 const cartBtn = document.getElementById("cartBtn");
