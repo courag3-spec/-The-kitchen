@@ -1,52 +1,74 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title> Pookie's Restaurant </title>
-  <link rel="stylesheet" href="style.css"/>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pookie's Kitchen — Premium</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,600&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Header -->
-  <header>
-    <nav class="navbar">
-      <div class="logo">Pookie's Kitchen</div>
-      <ul class="nav-links" id="navLinks">
-        <li><a href="#">Home</a></li>
-        <li><a href="#menu">Menu</a></li>
-        <li><a href="#cart">Cart</a></li>
-        <li><button id="darkToggle">🌙 Dark Mode</button></li>
-      </ul>
-      <div class="hamburger" id="hamburger">
-        <span></span><span></span><span></span>
+  <!-- Header / Navbar -->
+  <header class="site-header">
+    <div class="container nav-row">
+      <div class="brand">
+        <div class="brand-mark">🍽</div>
+        <div>
+          <div class="brand-name">Pookie's Kitchen</div>
+          <small class="brand-tag">Taste. Tradition. Love.</small>
+        </div>
       </div>
-    </nav>
+
+      <nav class="nav">
+        <ul class="nav-links" id="navLinks">
+          <li><a href="#home" class="nav-link">Home</a></li>
+          <li><a href="#menu" class="nav-link">Menu</a></li>
+          <li><a href="#contact" class="nav-link">Contact</a></li>
+          <li><button id="darkToggle" class="btn small">🌙</button></li>
+        </ul>
+
+        <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+          <span></span><span></span><span></span>
+        </button>
+      </nav>
+    </div>
   </header>
 
-  <!-- Hero Slider -->
-  <section class="hero">
-    <div class="slides fade">
-      <img src="img/hero3.jpg" alt="Hero 1"/>
-    </div>
-    <div class="slides fade">
-      <img src="img/p.jpg" alt="Hero 2"/>
-    </div>
-    <div class="slides fade">
-      <img src="img/hero1.jpg" alt="Hero 3"/>
-    </div>
-    <div class="slides fade">
-      <img src="img/hero2.jpg" alt="Hero 4"/>
-    </div>
+  <!-- Hero -->
+  <section class="hero" id="home">
+    <div class="hero-inner container">
+      <div class="hero-left">
+        <h1 class="hero-title">Delicious meals, delivered with care</h1>
+        <p class="hero-sub">Authentic local flavours and comfort food — handcrafted daily.</p>
+        <div class="hero-cta">
+          <a href="#menu" class="btn primary large">View Menu</a>
+          <a id="orderNow" class="btn outline large">Order on WhatsApp</a>
+        </div>
+      </div>
+      <div class="hero-slider" aria-hidden="false">
+        <div class="slides">
+          <img src="img/hero3.jpg" alt="Delicious dish 1" />
+        </div>
+        <div class="slides">
+          <img src="img/hero1.jpg" alt="Delicious dish 2" />
+        </div>
+        <div class="slides">
+          <img src="img/hero2.jpg" alt="Delicious dish 3" />
+        </div>
 
-    <a class="prev">&#10094;</a>
-    <a class="next">&#10095;</a>
-
-    <div class="dots" id="dots"></div>
+        <button class="slide-btn prev" aria-label="Previous">&#10094;</button>
+        <button class="slide-btn next" aria-label="Next">&#10095;</button>
+        <div class="dots" id="dots"></div>
+      </div>
+    </div>
   </section>
 
   <!-- Search + Filters -->
-  <section class="search-filter">
-    <input type="text" id="searchInput" placeholder="Search dishes..."/>
+  <section class="search-filter container">
+    <input id="searchInput" type="search" placeholder="Search dishes, e.g. Jollof" />
     <select id="categoryFilter">
       <option value="all">All Dishes</option>
       <option value="main">Main Meals</option>
@@ -54,34 +76,125 @@
       <option value="soup">Soups</option>
       <option value="drinks">Drinks</option>
     </select>
+    <div class="spacer"></div>
+    <button id="cartBtn" class="btn cart-floating">🛒 <span id="cartCount">0</span></button>
   </section>
 
-  <!-- Menu Section -->
-  <section id="menu">
-    <h2>Our Menu</h2>
-    <div class="menu-grid" id="menuGrid"></div>
-  </section>
+  <!-- Menu -->
+  <section id="menu" class="container menu-section">
+    <div class="section-head">
+      <h2>Our Menu</h2>
+      <p class="muted">Tap any image to zoom in and see details.</p>
+    </div>
 
-  <!-- Cart Floating Button -->
-  <button id="cartBtn" class="cart-btn">🛒 <span id="cartCount">0</span></button>
+    <div class="menu-grid" id="menuGrid" aria-live="polite"></div>
+  </section>
 
   <!-- Cart Panel -->
-  <div class="cart-panel" id="cartPanel">
-    <h3>Your Cart</h3>
-    <ul id="cartItems"></ul>
-    <p><strong>Total:</strong> ₦<span id="cartTotal">0</span></p>
-    <button id="checkoutBtn">Checkout</button>
-    <button id="closeCart">Close</button>
-  </div>
+  <aside class="cart-panel" id="cartPanel" aria-hidden="true">
+    <div class="cart-header">
+      <h3>Your Cart</h3>
+      <button id="closeCart" class="btn small ghost">Close</button>
+    </div>
+
+    <ul id="cartItems" class="cart-items"></ul>
+
+    <div class="cart-summary">
+      <div>
+        <small class="muted">Subtotal</small>
+        <div class="price" id="cartTotal">₦0.00</div>
+      </div>
+      <div class="cart-actions">
+        <button id="checkoutBtn" class="btn primary full">Checkout</button>
+      </div>
+    </div>
+  </aside>
 
   <!-- Checkout Modal -->
-  <div class="modal" id="checkoutModal">
-    <div class="modal-content">
-      <span class="close" id="closeModal">&times;</span>
-      <h2>Checkout</h2>
-      <p>Thank you for your order!</p>
+  <div class="modal" id="checkoutModal" aria-hidden="true">
+    <div class="modal-card">
+      <button class="close" id="closeModal" aria-label="Close">&times;</button>
+      <h3>Checkout</h3>
+      <p class="muted">Enter delivery details and choose payment method.</p>
+
+      <form id="checkoutForm" class="form">
+        <label>
+          Full name
+          <input type="text" id="custName" required placeholder="Your name" />
+        </label>
+
+        <label>
+          Phone number
+          <input type="tel" id="custPhone" required placeholder="+234..." />
+        </label>
+
+        <label>
+          Delivery address
+          <textarea id="custAddress" required placeholder="House no, street, area"></textarea>
+        </label>
+
+        <label>
+          Payment option
+          <select id="paymentOption" required>
+            <option value="POD">Pay on Delivery</option>
+            <option value="BANK">Bank Transfer</option>
+          </select>
+        </label>
+
+        <div class="form-actions">
+          <button type="submit" class="btn primary">Send Order on WhatsApp</button>
+          <button type="button" id="cancelCheckout" class="btn ghost">Cancel</button>
+        </div>
+      </form>
     </div>
   </div>
+
+  <!-- Image Lightbox -->
+  <div id="lightbox" class="lightbox" aria-hidden="true">
+    <div class="lightbox-card">
+      <button class="close" id="closeLightbox" aria-label="Close">&times;</button>
+      <div class="lightbox-media">
+        <img id="lightboxImg" src="" alt="Food image" />
+      </div>
+      <div class="lightbox-details">
+        <h4 id="lightboxName"></h4>
+        <p id="lightboxPrice" class="price"></p>
+        <p id="lightboxCategory" class="muted"></p>
+
+        <div class="qty-row">
+          <button id="lbQtyMinus" class="btn small ghost">-</button>
+          <span id="lbQty">1</span>
+          <button id="lbQtyPlus" class="btn small">+</button>
+          <span class="spacer"></span>
+          <button id="lbAddToCart" class="btn primary">Add to Cart</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Footer -->
+  <footer class="site-footer container" id="contact">
+    <div class="footer-grid">
+      <div>
+        <h4>Pookie's Kitchen</h4>
+        <p class="muted">Call/WhatsApp: <a href="tel:+2347082854789">+234 708 285 4789</a></p>
+        <p class="muted">Address: 12 Food Lane, Your City</p>
+      </div>
+      <div>
+        <h4>Opening Hours</h4>
+        <p class="muted">Mon–Sun: 9:00 AM – 9:00 PM</p>
+      </div>
+      <div>
+        <h4>Follow</h4>
+        <p class="muted">Instagram • Facebook • X</p>
+      </div>
+    </div>
+
+    <div class="copyright">© <span id="year"></span> Pookie's Kitchen — All rights reserved.</div>
+  </footer>
 
   <script src="script.js"></script>
 </body>
