@@ -27,7 +27,8 @@
           <li><a href="#home" class="nav-link">Home</a></li>
           <li><a href="#menu" class="nav-link">Menu</a></li>
           <li><a href="#contact" class="nav-link">Contact</a></li>
-          <li><button id="darkToggle" class="btn small">🌙</button></li>
+          <!-- Cart moved to navbar -->
+          <li><button id="cartBtn" class="btn cart-navbar">🛒 <span id="cartCount">0</span></button></li>
         </ul>
 
         <button class="hamburger" id="hamburger" aria-label="Toggle menu">
@@ -77,7 +78,6 @@
       <option value="drinks">Drinks</option>
     </select>
     <div class="spacer"></div>
-    <button id="cartBtn" class="btn cart-floating">🛒 <span id="cartCount">0</span></button>
   </section>
 
   <!-- Menu -->
@@ -117,7 +117,7 @@
       <h3>Checkout</h3>
       <p class="muted">Enter delivery details and choose payment method.</p>
 
-      <form id="checkoutForm" class="form">
+      <form id="checkoutForm" class="form" enctype="multipart/form-data">
         <label>
           Full name
           <input type="text" id="custName" required placeholder="Your name" />
@@ -140,6 +140,23 @@
             <option value="BANK">Bank Transfer</option>
           </select>
         </label>
+
+        <!-- Bank details and receipt upload - shown only when BANK is selected -->
+        <div id="bankDetails" class="bank-details hidden">
+          <div class="bank-box">
+            <p><strong>Bank Name:</strong> Pookie's Kitchen</p>
+            <p><strong>Bank:</strong> First Bank</p>
+            <p><strong>Account Number:</strong> 1234567890</p>
+          </div>
+
+          <label>
+            Upload payment screenshot (required for Bank Transfer)
+            <input type="file" id="receiptInput" accept="image/*" />
+            <small class="muted">Please attach the receipt screenshot. You will still need to attach it manually in WhatsApp chat before sending (browser cannot auto-attach files to WhatsApp Web/mobile).</small>
+          </label>
+
+          <div id="receiptPreview" class="receipt-preview hidden"></div>
+        </div>
 
         <div class="form-actions">
           <button type="submit" class="btn primary">Send Order on WhatsApp</button>
@@ -174,6 +191,9 @@
 
   <!-- Toast Notification -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Scroll to top -->
+  <button id="scrollTop" class="scroll-top" title="Back to top">↑</button>
 
   <!-- Footer -->
   <footer class="site-footer container" id="contact">
