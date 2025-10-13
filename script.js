@@ -5,7 +5,6 @@ const WHATSAPP_PHONE = "2347082854789";
 /* ---------- DOM Refs ---------- */
 const hamburger = document.getElementById("hamburger");
 const navLinks = document.getElementById("navLinks");
-const darkToggle = document.getElementById("darkToggle");
 const menuGrid = document.getElementById("menuGrid");
 const searchInput = document.getElementById("searchInput");
 const categoryFilter = document.getElementById("categoryFilter");
@@ -43,18 +42,14 @@ const prevBtn = document.querySelector(".prev");
 const nextBtn = document.querySelector(".next");
 const orderNow = document.getElementById("orderNow");
 
+const paymentOption = document.getElementById("paymentOption");
+const bankDetails = document.getElementById("bankDetails");
+const receiptInput = document.getElementById("receiptInput");
+const receiptPreview = document.getElementById("receiptPreview");
+const scrollTopBtn = document.getElementById("scrollTop");
+
 /* ---------- Year ---------- */
 yearSpan.textContent = new Date().getFullYear();
-
-/* ---------- Dark Mode ---------- */
-darkToggle.addEventListener("click", () => {
-  document.body.classList.toggle("light-mode"); // we default to dark, toggle light
-  const isLight = document.body.classList.contains("light-mode");
-  localStorage.setItem("site-theme", isLight ? "light" : "dark");
-});
-if (localStorage.getItem("site-theme") === "light") {
-  document.body.classList.add("light-mode");
-}
 
 /* ---------- Mobile Nav ---------- */
 hamburger.addEventListener("click", () => {
@@ -63,7 +58,6 @@ hamburger.addEventListener("click", () => {
 });
 
 /* ---------- Sample Menu Data ---------- */
-/* Use the exact same items you provided, but ensure consistent qty property usage */
 const sampleMenu = [
   { id: 1, name: "Jollof Rice", category: "main", price: 1800, img: "img/dish2.jpg", desc: "Spicy & savory Jollof rice served with chicken." },
   { id: 2, name: "Fried Rice", category: "main", price: 2000, img: "img/rice.jfif", desc: "Colorful fried rice with mixed vegetables." },
@@ -104,11 +98,13 @@ const sampleMenu = [
 
 /* ---------- Cart (localStorage) ---------- */
 let cart = JSON.parse(localStorage.getItem("cart")) || [];
+let uploadedReceiptFile = null; // hold File object for preview & filename
 
 /* ---------- Utility Functions ---------- */
 function showToast(message, time = 2500) {
   toast.textContent = message;
   toast.style.display = "block";
+  toast.style.opacity = "0";
   setTimeout(() => (toast.style.opacity = "1"), 20);
   clearTimeout(toast._hide);
   toast._hide = setTimeout(() => {
@@ -118,7 +114,6 @@ function showToast(message, time = 2500) {
 }
 
 function formatCurrency(n) {
-  // ensure integer or float -> display with 2 decimals and thousands separators
   return "₦" + Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
@@ -284,6 +279,13 @@ checkoutBtn.addEventListener("click", () => {
     showToast("Your cart is empty");
     return;
   }
+  // reset receipt area when opening
+  uploadedReceiptFile = null;
+  receiptPreview.innerHTML = "";
+  receiptPreview.classList.add("hidden");
+  receiptInput.value = "";
+  bankDetails.classList.toggle("hidden", paymentOption.value !== "BANK");
+
   checkoutModal.classList.add("open");
   checkoutModal.setAttribute("aria-hidden", "false");
 });
@@ -295,67 +297,89 @@ cancelCheckout.addEventListener("click", () => {
   checkoutModal.classList.remove("open");
 });
 
+/* show/hide bank details when payment option changes */
+paymentOption.addEventListener("change", () => {
+  if (paymentOption.value === "BANK") {
+    bankDetails.classList.remove("hidden");
+  } else {
+    bankDetails.classList.add("hidden");
+    uploadedReceiptFile = null;
+    receiptPreview.innerHTML = "";
+    receiptPreview.classList.add("hidden");
+    receiptInput.value = "";
+  }
+});
+
+/* receipt preview */
+receiptInput.addEventListener("change", (e) => {
+  const f = e.target.files[0];
+  if (!f) {
+    uploadedReceiptFile = null;
+    receiptPreview.innerHTML = "";
+    receiptPreview.classList.add("hidden");
+    return;
+  }
+  if (!f.type.startsWith("image/")) {
+    showToast("Only image screenshots allowed for receipt");
+    receiptInput.value = "";
+    return;
+  }
+  uploadedReceiptFile = f;
+  const url = URL.createObjectURL(f);
+  receiptPreview.innerHTML = `<strong>Selected:</strong> ${f.name}<br><img src="${url}" alt="receipt" />`;
+  receiptPreview.classList.remove("hidden");
+});
+
+/* form submission */
 checkoutForm.addEventListener("submit", (e) => {
   e.preventDefault();
 
   const name = document.getElementById("custName").value.trim();
   const phone = document.getElementById("custPhone").value.trim();
   const address = document.getElementById("custAddress").value.trim();
-  const payment = document.getElementById("paymentOption").value;
+  const payment = paymentOption.value;
 
   if (!name || !phone || !address) {
     showToast("Please fill all required fields");
     return;
   }
 
+  if (payment === "BANK" && !uploadedReceiptFile) {
+    showToast("Please upload payment screenshot for Bank Transfer");
+    return;
+  }
+
   // Build message using qty consistently (cart uses .qty)
-  let message = `Hello Pookie's Kitchen! I want to place an order.%0A%0ACustomer: ${name}%0APhone: ${phone}%0AAddress: ${address}%0A%0AOrder:%0A`;
+  let message = `Hello Pookie's Kitchen! I would like to place an order.%0A%0ACustomer: ${name}%0APhone: ${phone}%0AAddress: ${address}%0A%0AOrder:%0A`;
   cart.forEach(it => {
     message += `- ${it.name} x ${it.qty} = ${formatCurrency(it.price * it.qty)}%0A`;
   });
 
-  const total = cart.reduce((sum, it) => sum + it.price * it.qty, 0);
-  message += `%0ATotal: ${formatCurrency(total)}%0A%0APayment: ${payment === "POD" ? "Pay on Delivery" : "Bank Transfer"}%0A%0AThank you!`;
+  const subtotal = cart.reduce((sum, it) => sum + it.price * it.qty, 0);
+  message += `%0ASubtotal: ${formatCurrency(subtotal)}%0A`;
 
-  // Build wa.me URL and open
+  // For simplicity there's no separate shipping; grand total = subtotal
+  const grandTotal = subtotal;
+  message += `Grand Total: ${formatCurrency(grandTotal)}%0A%0APayment Method: ${payment === "POD" ? "Pay on Delivery" : "Bank Transfer"}%0A`;
+
+  if (payment === "BANK") {
+    message += `%0ABank Details:%0ABank Name: Pookie's Kitchen%0ABank: First Bank%0AAccount Number: 1234567890%0A%0A`;
+    message += `Receipt: Please attach the payment screenshot in the WhatsApp chat before sending. (Uploaded file name: ${uploadedReceiptFile ? uploadedReceiptFile.name : "none"})%0A`;
+  }
+
+  message += `%0AThank you!`;
+
+  // open whatsapp
   const url = `https://wa.me/${WHATSAPP_PHONE}?text=${message}`;
   window.open(url, "_blank");
 
-  // Clear cart and UI after sending
+  // clear cart after sending
   cart = [];
+  saveCart();
   updateCartUI();
   checkoutModal.classList.remove("open");
-  showToast("Order sent to WhatsApp");
+  showToast("Order prepared and opened in WhatsApp. Please attach the receipt (if any) and send.");
 });
-
-/* ---------- Initialize ---------- */
-function init() {
-  renderMenu(sampleMenu);
-  updateCartUI();
-
-  // Attach search defaults
-  filterMenu();
-
-  // Hero slider controls
-  initSlider();
-
-  // Order now button scroll to menu (or open cart)
-  orderNow.addEventListener("click", () => {
-    // open cart if has items else scroll to menu
-    if (cart.length > 0) cartBtn.click();
-    else document.getElementById("menu").scrollIntoView({ behavior: "smooth" });
-  });
-
-  // Accessibility: allow Esc to close modals/lightbox
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      checkoutModal.classList.remove("open");
-      closeLightboxFn();
-      navLinks.classList.remove("show");
-      hamburger.classList.remove("open");
-    }
-  });
-}
 
 /* ---------- Slider Implementation ---------- */
 let slideIndex = 0, slideTimer = null;
@@ -389,5 +413,39 @@ function showSlide(n) {
   if (dotsContainer.children[slideIndex]) dotsContainer.children[slideIndex].classList.add("active");
 }
 
-/* ---------- Kick off ---------- */
+/* ---------- Scroll to top ---------- */
+window.addEventListener("scroll", () => {
+  if (window.scrollY > 300) scrollTopBtn.style.display = "block";
+  else scrollTopBtn.style.display = "none";
+});
+scrollTopBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+/* ---------- Initialize ---------- */
+function init() {
+  renderMenu(sampleMenu);
+  updateCartUI();
+
+  // attach search defaults
+  filterMenu();
+
+  // hero slider controls
+  initSlider();
+
+  // order now action
+  orderNow.addEventListener("click", () => {
+    if (cart.length > 0) cartBtn.click();
+    else document.getElementById("menu").scrollIntoView({ behavior: "smooth" });
+  });
+
+  // accessibility: Esc to close modals/lightbox
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      checkoutModal.classList.remove("open");
+      closeLightboxFn();
+      navLinks.classList.remove("show");
+      hamburger.classList.remove("open");
+    }
+  });
+}
+
 document.addEventListener("DOMContentLoaded", init);
